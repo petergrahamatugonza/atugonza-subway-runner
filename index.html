@@ -125,32 +125,109 @@ for(let i=0;i<65;i++){
  buildings.push(b);
 }
 
-// Player
-const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.BoxGeometry(.75,1.1,.5),playerMat);
-body.position.y=.95;
-body.castShadow=true;
+
+// Player - upgraded 3D runner character
+const player = new THREE.Group();
+
+const skinMat = new THREE.MeshStandardMaterial({color:0xb87950, roughness:0.8});
+const shirtMat = new THREE.MeshStandardMaterial({color:0x0878c9, roughness:0.7});
+const pantsMat = new THREE.MeshStandardMaterial({color:0x202c42, roughness:0.8});
+const shoeMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.6});
+const hairMat = new THREE.MeshStandardMaterial({color:0x21160f, roughness:0.9});
+
+// Body
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(.38,.65,5,12),
+  shirtMat
+);
+body.position.y = 1.18;
+body.castShadow = true;
 player.add(body);
 
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(.3,20,16),
- new THREE.MeshStandardMaterial({color:0xe9b58e})
+// Neck
+const neck = new THREE.Mesh(
+  new THREE.CylinderGeometry(.13,.15,.2,12),
+  skinMat
 );
-head.position.y=1.7;
+neck.position.y = 1.88;
+player.add(neck);
+
+// Head
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(.31,24,20),
+  skinMat
+);
+head.position.y = 2.13;
+head.castShadow = true;
 player.add(head);
 
-const legs=[];
-for(let x of [-.22,.22]){
- const leg=new THREE.Mesh(
-  new THREE.BoxGeometry(.23,.65,.27),
-  new THREE.MeshStandardMaterial({color:0x202c42})
- );
- leg.position.set(x,.35,0);
- player.add(leg);
- legs.push(leg);
+// Hair
+const hair = new THREE.Mesh(
+  new THREE.SphereGeometry(.315,20,12,0,Math.PI*2,0,Math.PI*.48),
+  hairMat
+);
+hair.position.y = 2.2;
+player.add(hair);
+
+// Eyes
+const eyeMat = new THREE.MeshStandardMaterial({color:0x171717});
+for (const x of [-.105,.105]) {
+  const eye = new THREE.Mesh(
+    new THREE.SphereGeometry(.035,10,8),
+    eyeMat
+  );
+  eye.position.set(x,2.16,.285);
+  player.add(eye);
 }
+
+// Legs
+const legs = [];
+for (const x of [-.22,.22]) {
+  const leg = new THREE.Mesh(
+    new THREE.CapsuleGeometry(.13,.43,4,10),
+    pantsMat
+  );
+  leg.position.set(x,.48,0);
+  leg.castShadow = true;
+  player.add(leg);
+  legs.push(leg);
+
+  const shoe = new THREE.Mesh(
+    new THREE.BoxGeometry(.27,.15,.42),
+    shoeMat
+  );
+  shoe.position.set(x,.12,.07);
+  player.add(shoe);
+}
+
+// Arms
+const arms = [];
+for (const side of [-1,1]) {
+  const arm = new THREE.Group();
+  arm.position.set(side*.43,1.52,0);
+
+  const upperArm = new THREE.Mesh(
+    new THREE.CapsuleGeometry(.12,.42,4,10),
+    shirtMat
+  );
+  upperArm.position.y = -.25;
+  upperArm.castShadow = true;
+  arm.add(upperArm);
+
+  const hand = new THREE.Mesh(
+    new THREE.SphereGeometry(.13,12,10),
+    skinMat
+  );
+  hand.position.y = -.53;
+  arm.add(hand);
+
+  player.add(arm);
+  arms.push(arm);
+}
+
 player.position.set(0,0,2);
 scene.add(player);
+
 
 // Reusable obstacles and coins
 const objects=[];
@@ -281,11 +358,22 @@ function update(dt){
   player.position.x,(lane-1)*3,.18
  );
 
+ 
  // Running animation
- const t=performance.now()*.012;
- legs.forEach((leg,i)=>{
-  if(!jumping&&!sliding)leg.rotation.x=Math.sin(t+i*Math.PI)*.6;
+ const t = performance.now() * .012;
+
+ legs.forEach((leg,i) => {
+   if (!jumping && !sliding) {
+     leg.rotation.x = Math.sin(t + i * Math.PI) * .65;
+   }
  });
+
+ arms.forEach((arm,i) => {
+   if (!jumping && !sliding) {
+     arm.rotation.x = Math.sin(t + i * Math.PI + Math.PI) * .55;
+   }
+ });
+
 
  if(jumping){
   jumpTime-=dt;
