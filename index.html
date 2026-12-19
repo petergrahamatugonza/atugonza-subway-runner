@@ -125,32 +125,102 @@ for(let i=0;i<65;i++){
  buildings.push(b);
 }
 
-// Player
+
+// Player - upgraded 3D character
 const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.BoxGeometry(.75,1.1,.5),playerMat);
-body.position.y=.95;
+
+const skinMat=new THREE.MeshStandardMaterial({color:0xb87950});
+const jacketMat=new THREE.MeshStandardMaterial({color:0x0878c9});
+const trouserMat=new THREE.MeshStandardMaterial({color:0x202c42});
+const shoeMat=new THREE.MeshStandardMaterial({color:0xeeeeee});
+const hairMat=new THREE.MeshStandardMaterial({color:0x211811});
+
+// Torso
+const body=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.38,.55,6,12),
+ jacketMat
+);
+body.position.y=1.05;
 body.castShadow=true;
 player.add(body);
 
+// Head
 const head=new THREE.Mesh(
- new THREE.SphereGeometry(.3,20,16),
- new THREE.MeshStandardMaterial({color:0xe9b58e})
+ new THREE.SphereGeometry(.29,24,20),
+ skinMat
 );
-head.position.y=1.7;
+head.position.y=1.85;
 player.add(head);
 
+// Hair
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(.3,20,12,0,Math.PI*2,0,Math.PI*.48),
+ hairMat
+);
+hair.position.y=1.94;
+player.add(hair);
+
+// Eyes
+for(let x of [-.11,.11]){
+ const eye=new THREE.Mesh(
+  new THREE.SphereGeometry(.035,10,10),
+  new THREE.MeshStandardMaterial({color:0x171717})
+ );
+ eye.position.set(x,1.87,.265);
+ player.add(eye);
+}
+
+// Arms
+const arms=[];
+for(let x of [-.48,.48]){
+ const arm=new THREE.Group();
+ arm.position.set(x,1.35,0);
+
+ const upper=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.12,.48,5,10),
+  jacketMat
+ );
+ upper.position.y=-.28;
+ arm.add(upper);
+
+ const hand=new THREE.Mesh(
+  new THREE.SphereGeometry(.12,12,10),
+  skinMat
+ );
+ hand.position.y=-.62;
+ arm.add(hand);
+
+ player.add(arm);
+ arms.push(arm);
+}
+
+// Legs
 const legs=[];
 for(let x of [-.22,.22]){
- const leg=new THREE.Mesh(
-  new THREE.BoxGeometry(.23,.65,.27),
-  new THREE.MeshStandardMaterial({color:0x202c42})
+ const leg=new THREE.Group();
+ leg.position.set(x,.7,0);
+
+ const trouser=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.12,.43,5,10),
+  trouserMat
  );
- leg.position.set(x,.35,0);
+ trouser.position.y=-.28;
+ leg.add(trouser);
+
+ const shoe=new THREE.Mesh(
+  new THREE.BoxGeometry(.25,.16,.38),
+  shoeMat
+ );
+ shoe.position.set(0,-.56,.08);
+ leg.add(shoe);
+
  player.add(leg);
  legs.push(leg);
 }
+
 player.position.set(0,0,2);
 scene.add(player);
+
 
 // Reusable obstacles and coins
 const objects=[];
