@@ -441,16 +441,26 @@ function update(dt){
   player.position.x,(lane-1)*3,.18
  );
 
- // Running animation
- const t=performance.now()*.012;
- legs.forEach((leg,i)=>{
-  if(!jumping&&!sliding)leg.rotation.x=Math.sin(t+i*Math.PI)*.6;
- });
-arms.forEach((arm,i)=>{
-  if(!jumping&&!sliding){
-    arm.rotation.x=Math.sin(t+i*Math.PI)*.65;
-  }
-});
+ 
+// Smooth running animation
+const t=performance.now()*.014;
+
+if(!jumping&&!sliding){
+  legs.forEach((leg,i)=>{
+    leg.rotation.x=Math.sin(t+i*Math.PI)*.85;
+  });
+
+  arms.forEach((arm,i)=>{
+    arm.rotation.x=Math.sin(t+i*Math.PI+Math.PI)*.75;
+  });
+
+  body.position.y=1.05+Math.abs(Math.sin(t*2))*.045;
+}else{
+  legs.forEach(leg=>leg.rotation.x=0);
+  arms.forEach(arm=>arm.rotation.x=0);
+  body.position.y=1.05;
+}
+
  if(jumping){
   jumpTime-=dt;
   player.position.y=Math.sin((.85-jumpTime)/.85*Math.PI)*2.3;
