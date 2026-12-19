@@ -302,6 +302,29 @@ function createObject(type,lane,z){
     obj.add(light);
   }
 
+  // Train side doors
+  const doorMat=new THREE.MeshStandardMaterial({
+    color:0x9e1825,
+    metalness:0.35,
+    roughness:0.4
+  });
+
+  for(let side of [-1,1]){
+    const door=new THREE.Mesh(
+      new THREE.BoxGeometry(.07,1.9,1.05),
+      doorMat
+    );
+    door.position.set(side*1.205,1.55,0);
+    obj.add(door);
+
+    const doorGlass=new THREE.Mesh(
+      new THREE.BoxGeometry(.08,.85,.72),
+      darkMat
+    );
+    doorGlass.position.set(side*1.25,2.05,0);
+    obj.add(doorGlass);
+  }
+
   // Side windows
   for(let side of [-1,1]){
     for(let i=0;i<4;i++){
