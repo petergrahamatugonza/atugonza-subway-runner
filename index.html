@@ -342,21 +342,27 @@ for(let z of [-3.35,3.35]){
     obj.add(doorGlass);
   }
 
-  // Side windows
-  for(let side of [-1,1]){
-    for(let i=0;i<4;i++){
-      const win=new THREE.Mesh(
-        new THREE.BoxGeometry(.08,.65,.75),
-        darkMat
-      );
-      win.position.set(
-        side*1.19,
-        2.25,
-        -4.5+i*3
-      );
-      obj.add(win);
-    }
-  }
+  
+ // Passenger windows on all three coaches
+ for(let side of [-1,1]){
+   for(let coach=0;coach<3;coach++){
+     for(let i=0;i<2;i++){
+       const win=new THREE.Mesh(
+         new THREE.BoxGeometry(.08,.75,1.35),
+         darkMat
+       );
+
+       win.position.set(
+         side*1.19,
+         2.3,
+         -6.7+coach*6.7+(i===0?-1.5:1.5)
+       );
+
+       obj.add(win);
+     }
+   }
+ }
+
 
   // Silver lower stripe
   const stripe=new THREE.Mesh(
