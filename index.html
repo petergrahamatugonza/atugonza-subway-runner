@@ -461,8 +461,20 @@ function move(dir){
  if(running) lane=Math.max(0,Math.min(2,lane+dir));
 }
 function jump(){
- if(running&&!jumping&&!sliding){
-  jumping=true;jumpTime=.85;
+ if(!running||sliding)return;
+
+ if(ridingTrain){
+  ridingTrain=null;
+  roofJumping=true;
+  jumping=true;
+  jumpTime=.85;
+  return;
+ }
+
+ if(!jumping){
+  jumping=true;
+  roofJumping=false;
+  jumpTime=.85;
  }
 }
 function slide(){
