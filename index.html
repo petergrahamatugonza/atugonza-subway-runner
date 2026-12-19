@@ -512,32 +512,44 @@ if(!jumping&&!sliding){
   spawnTimer=Math.max(.85,1.55-score/1000);
  }
 
- objects.forEach(o=>{
+ 
+objects.forEach(o=>{
   o.position.z+=speed*dt*18;
+
   if(o.userData.type==='coin'){
-   o.rotation.y+=dt*3;
+    o.rotation.y+=dt*3;
   }
 
-  if(o.position.z>-4&&o.position.z<8&&
-   o.userData.lane===lane&&!o.userData.passed){
+  const distance=Math.abs(o.position.z-player.position.z);
 
-  const type=o.userData.type;
+  if(o.userData.lane===lane&&!o.userData.passed){
 
-  if(type==='coin'){
-    coins++;
-    coinsEl.textContent=coins;
-    o.userData.passed=true;
-    scene.remove(o);
-  }else{
-    if(type==='train'&&player.position.y<.7||
-       type==='barrier'&&player.position.y<1.15&&!sliding){
-      gameOver();
-    }else{
+    const type=o.userData.type;
+
+    // Collect coins when close to the player
+    if(type==='coin'&&distance<1.2){
+      coins++;
+      coinsEl.textContent=coins;
       o.userData.passed=true;
+      scene.remove(o);
+    }
+
+    // Long trains block the entire track
+    else if(type==='train'&&distance<10.8){
+      gameOver();
+    }
+
+    // Barrier collision
+    else if(type==='barrier'&&distance<1.0){
+      if(player.position.y<1.15&&!sliding){
+        gameOver();
+      }else{
+        o.userData.passed=true;
+      }
     }
   }
-  }
- });
+});
+
 
  for(let i=objects.length-1;i>=0;i--){
   if(objects[i].position.z>12){
