@@ -559,7 +559,7 @@ if(!jumping&&!sliding){
 
  if(jumping){
   jumpTime-=dt;
-  player.position.y=Math.sin((.85-jumpTime)/.85*Math.PI)*2.3;
+  player.position.y=Math.sin((.85-jumpTime)/.85*Math.PI)*4.2;
   if(jumpTime<=0){jumping=false;player.position.y=0}
  }
  if(sliding){
