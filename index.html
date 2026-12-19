@@ -260,12 +260,29 @@ function createObject(type,lane,z){
   });
 
   // Rounded-looking train body
-  const base=new THREE.Mesh(
-    new THREE.BoxGeometry(2.35,3.2,20),
+  
+// Three connected passenger coaches
+for(let i=0;i<3;i++){
+  const coach=new THREE.Mesh(
+    new THREE.BoxGeometry(2.35,3.2,6.5),
     bodyMat
   );
-  base.position.y=1.6;
-  obj.add(base);
+
+  coach.position.set(0,1.6,-6.7+i*6.7);
+  coach.castShadow=true;
+  obj.add(coach);
+}
+
+// Connectors between coaches
+for(let z of [-3.35,3.35]){
+  const connector=new THREE.Mesh(
+    new THREE.BoxGeometry(.65,.55,.45),
+    darkMat
+  );
+  connector.position.set(0,.65,z);
+  obj.add(connector);
+}
+
 
   // Rounded front nose
   const nose=new THREE.Mesh(
