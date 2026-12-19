@@ -160,18 +160,108 @@ function createObject(type,lane,z){
  if(type==='coin'){
   obj=new THREE.Mesh(new THREE.TorusGeometry(.38,.11,10,20),coinMat);
   obj.position.set(x,1.2,z);
- }else if(type==='train'){
+ 
+}else if(type==='train'){
   obj=new THREE.Group();
-  const base=new THREE.Mesh(new THREE.BoxGeometry(2.35,3.2,5),trainMat);
+
+  // Main train body
+  const bodyMat=new THREE.MeshStandardMaterial({
+    color:0xd92332,
+    metalness:0.45,
+    roughness:0.3
+  });
+
+  const darkMat=new THREE.MeshStandardMaterial({
+    color:0x172b3d,
+    metalness:0.5,
+    roughness:0.2
+  });
+
+  const silverMat=new THREE.MeshStandardMaterial({
+    color:0xc8d2da,
+    metalness:0.8,
+    roughness:0.25
+  });
+
+  const lightMat=new THREE.MeshStandardMaterial({
+    color:0xfff2b0,
+    emissive:0xffcc55,
+    emissiveIntensity:1.5
+  });
+
+  // Rounded-looking train body
+  const base=new THREE.Mesh(
+    new THREE.BoxGeometry(2.35,3.2,5),
+    bodyMat
+  );
   base.position.y=1.6;
   obj.add(base);
-  const windowMat=glassMat;
-  for(let y of [2.1,2.75]){
-   const win=new THREE.Mesh(new THREE.BoxGeometry(1.8,.45,.06),windowMat);
-   win.position.set(0,y,2.53);
-   obj.add(win);
+
+  // Front windshield
+  const windshield=new THREE.Mesh(
+    new THREE.BoxGeometry(1.75,.85,.09),
+    darkMat
+  );
+  windshield.position.set(0,2.55,2.55);
+  obj.add(windshield);
+
+  // Front lower bumper
+  const bumper=new THREE.Mesh(
+    new THREE.BoxGeometry(2.3,.3,.18),
+    silverMat
+  );
+  bumper.position.set(0,.35,2.58);
+  obj.add(bumper);
+
+  // Headlights
+  for(let x of [-.82,.82]){
+    const light=new THREE.Mesh(
+      new THREE.BoxGeometry(.25,.25,.12),
+      lightMat
+    );
+    light.position.set(x,.85,2.6);
+    obj.add(light);
   }
+
+  // Side windows
+  for(let side of [-1,1]){
+    for(let i=0;i<4;i++){
+      const win=new THREE.Mesh(
+        new THREE.BoxGeometry(.08,.65,.75),
+        darkMat
+      );
+      win.position.set(
+        side*1.19,
+        2.25,
+        -1.65+i*1.05
+      );
+      obj.add(win);
+    }
+  }
+
+  // Silver lower stripe
+  const stripe=new THREE.Mesh(
+    new THREE.BoxGeometry(2.37,.13,4.9),
+    silverMat
+  );
+  stripe.position.y=.75;
+  obj.add(stripe);
+
+  // Train wheels
+  for(let side of [-1,1]){
+    for(let z of [-1.65,1.65]){
+      const wheel=new THREE.Mesh(
+        new THREE.CylinderGeometry(.28,.28,.16,16),
+        darkMat
+      );
+      wheel.rotation.z=Math.PI/2;
+      wheel.position.set(side*1.2,.35,z);
+      obj.add(wheel);
+    }
+  }
+
   obj.position.set(x,0,z);
+
  }else{
   obj=new THREE.Mesh(
    new THREE.BoxGeometry(2,.85,.7),
