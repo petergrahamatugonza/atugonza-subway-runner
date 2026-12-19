@@ -578,5 +578,14 @@ addEventListener('resize',()=>{
  renderer.setSize(innerWidth,innerHeight);
 });
 </script>
+ <script>
+window.addEventListener('error', function(e) {
+  alert('Game error: ' + (e.message || 'Script failed to load'));
+});
+
+window.addEventListener('unhandledrejection', function(e) {
+  alert('Game loading error: ' + e.reason);
+});
+ </script>
 </body>
 </html>
