@@ -261,17 +261,20 @@ function createObject(type,lane,z){
 
   // Rounded-looking train body
   
-// Three connected passenger coaches
+
+// Three larger passenger coaches
 for(let i=0;i<3;i++){
   const coach=new THREE.Mesh(
-    new THREE.BoxGeometry(2.35,3.2,6.5),
+    new THREE.BoxGeometry(2.5,3.5,7.2),
     bodyMat
   );
 
-  coach.position.set(0,1.6,-6.7+i*6.7);
+  coach.position.set(0,1.75,-7.8+i*7.8);
   coach.castShadow=true;
+  coach.receiveShadow=true;
   obj.add(coach);
 }
+
 
 // Connectors between coaches
 for(let z of [-3.35,3.35]){
