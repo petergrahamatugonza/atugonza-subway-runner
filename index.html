@@ -627,7 +627,7 @@ if(
     }
 
     // Long trains block the entire track
-    else if(type==='train'&&distance<10.8){
+    else if(type==='train'&&distance<10.8&&o!==ridingTrain){
       gameOver();
     }
 
