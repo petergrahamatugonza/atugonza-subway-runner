@@ -262,17 +262,53 @@ function createObject(type,lane,z){
   // Rounded-looking train body
   
 
-// Three larger passenger coaches
+// Three larger passenger coaches with realistic rooftops
 for(let i=0;i<3;i++){
+  const coachZ=-7.8+i*7.8;
+
   const coach=new THREE.Mesh(
     new THREE.BoxGeometry(2.5,3.5,7.2),
     bodyMat
   );
 
-  coach.position.set(0,1.75,-7.8+i*7.8);
+  coach.position.set(0,1.75,coachZ);
   coach.castShadow=true;
   coach.receiveShadow=true;
   obj.add(coach);
+
+  // Grey metal rooftop
+  const roof=new THREE.Mesh(
+    new THREE.BoxGeometry(2.45,.14,7.1),
+    new THREE.MeshStandardMaterial({
+      color:0x89949c,
+      metalness:.8,
+      roughness:.55
+    })
+  );
+
+  roof.position.set(0,3.57,coachZ);
+  roof.castShadow=true;
+  obj.add(roof);
+
+  // Raised rooftop metal ridges
+  for(let x of [-.85,-.4,0,.4,.85]){
+    const ridge=new THREE.Mesh(
+      new THREE.BoxGeometry(.045,.045,6.9),
+      silverMat
+    );
+    ridge.position.set(x,3.67,coachZ);
+    obj.add(ridge);
+  }
+
+  // Rooftop ventilation units
+  for(let z of [-1.9,1.9]){
+    const vent=new THREE.Mesh(
+      new THREE.BoxGeometry(.65,.22,.9),
+      darkMat
+    );
+    vent.position.set(0,3.75,coachZ+z);
+    obj.add(vent);
+  }
 }
 
 
