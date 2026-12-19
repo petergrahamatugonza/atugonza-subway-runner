@@ -514,7 +514,10 @@ function start(){
  objects.forEach(o=>scene.remove(o));
  objects.length=0;
  lane=1;score=0;coins=0;speed=.48;spawnTimer=0;
- jumping=false;sliding=false;
+ jumping=false;
+sliding=false;
+ridingTrain=null;
+roofJumping=false;
  player.position.y=0;
  running=true;
  menu.style.display='none';
