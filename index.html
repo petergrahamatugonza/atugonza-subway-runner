@@ -518,22 +518,24 @@ if(!jumping&&!sliding){
    o.rotation.y+=dt*3;
   }
 
-  if(o.position.z>0&&o.position.z<4.3&&
-     o.userData.lane===lane&&!o.userData.passed){
-   const type=o.userData.type;
-   if(type==='coin'){
+  if(o.position.z>-6&&o.position.z<4.3&&
+   o.userData.lane===lane&&!o.userData.passed){
+
+  const type=o.userData.type;
+
+  if(type==='coin'){
     coins++;
     coinsEl.textContent=coins;
     o.userData.passed=true;
     scene.remove(o);
-   }else{
+  }else{
     if(type==='train'&&player.position.y<.7||
        type==='barrier'&&player.position.y<1.15&&!sliding){
       gameOver();
     }else{
       o.userData.passed=true;
     }
-   }
+  }
   }
  });
 
