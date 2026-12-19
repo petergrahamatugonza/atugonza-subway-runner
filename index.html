@@ -578,7 +578,9 @@ if(!jumping&&!sliding){
 
  
 objects.forEach(o=>{
+  if(o!==ridingTrain){
   o.position.z+=speed*dt*18;
+  }
 
   if(o.userData.type==='coin'){
     o.rotation.y+=dt*3;
