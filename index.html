@@ -607,10 +607,8 @@ if(
   o.userData.type==='train' &&
   o.userData.lane===lane &&
   jumping &&
-  jumpTime<.35 &&
   player.position.y>=3.5 &&
-  player.position.y<=3.9 &&
-  Math.abs(player.position.z-o.position.z)<=11.3
+  Math.abs(player.position.z-o.position.z)<=11.4
 ){
   ridingTrain=o;
   jumping=false;
