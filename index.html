@@ -446,7 +446,11 @@ function update(dt){
  legs.forEach((leg,i)=>{
   if(!jumping&&!sliding)leg.rotation.x=Math.sin(t+i*Math.PI)*.6;
  });
-
+arms.forEach((arm,i)=>{
+  if(!jumping&&!sliding){
+    arm.rotation.x=Math.sin(t+i*Math.PI)*.65;
+  }
+});
  if(jumping){
   jumpTime-=dt;
   player.position.y=Math.sin((.85-jumpTime)/.85*Math.PI)*2.3;
