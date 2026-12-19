@@ -267,6 +267,15 @@ function createObject(type,lane,z){
   base.position.y=1.6;
   obj.add(base);
 
+  // Rounded front nose
+  const nose=new THREE.Mesh(
+    new THREE.SphereGeometry(1,32,24),
+    bodyMat
+  );
+  nose.scale.set(1.16,1.55,.48);
+  nose.position.set(0,1.6,2.35);
+  obj.add(nose);
+
   // Front windshield
   const windshield=new THREE.Mesh(
     new THREE.BoxGeometry(1.75,.85,.09),
