@@ -261,7 +261,7 @@ function createObject(type,lane,z){
 
   // Rounded-looking train body
   const base=new THREE.Mesh(
-    new THREE.BoxGeometry(2.35,3.2,12)
+    new THREE.BoxGeometry(2.35,3.2,12),
     bodyMat
   );
   base.position.y=1.6;
@@ -343,7 +343,7 @@ function createObject(type,lane,z){
 
   // Silver lower stripe
   const stripe=new THREE.Mesh(
-    new THREE.BoxGeometry(2.37,.13,11.9)
+    new THREE.BoxGeometry(2.37,.13,11.9),
     silverMat
   );
   stripe.position.y=.75;
