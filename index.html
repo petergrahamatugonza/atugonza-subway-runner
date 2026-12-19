@@ -628,8 +628,13 @@ if(
     }
 
     // Long trains block the entire track
-    else if(type==='train'&&distance<10.8&&o!==ridingTrain){
-      gameOver();
+    else if(
+  type==='train' &&
+  distance<10.8 &&
+  o!==ridingTrain &&
+  player.position.y<3.5
+){
+  gameOver();
     }
 
     // Barrier collision
