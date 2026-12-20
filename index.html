@@ -618,7 +618,9 @@ if(!jumping&&!sliding){
 
  if(jumping){
   jumpTime-=dt;
-  player.position.y=Math.sin((.85-jumpTime)/.85*Math.PI)*4.2;
+  const jumpHeight=jumpBoostTime>0?6.5:4.2;
+
+player.position.y=Math.sin((.85-jumpTime)/.85*Math.PI)*jumpHeight;
   if(jumpTime<=0){jumping=false;player.position.y=0}
  }
  if(sliding){
