@@ -530,6 +530,14 @@ if(chaseActive){
   spawnTimer=0;
  }
 
+ // Move track sleepers towards the player
+trackParts.forEach(part=>{
+ part.position.z+=speed*dt;
+
+ if(part.position.z>15){
+  part.position.z-=215;
+ }
+});
  // Move scenery
  buildings.forEach(b=>{
   b.position.z+=speed*dt;
