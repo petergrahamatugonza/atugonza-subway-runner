@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Atugonza Subway Runner 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101827;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;top:15px;left:0;width:100%;display:flex;justify-content:space-between;padding:0 18px;color:white;font-size:19px;font-weight:bold;pointer-events:none;text-shadow:0 2px 5px #000}
+#boost{position:fixed;top:55px;left:0;width:100%;text-align:center;color:#55f5ff;font-weight:bold;font-size:16px;pointer-events:none}
+#menu{position:fixed;inset:0;background:linear-gradient(#06152bbb,#06152bf2);display:flex;align-items:center;justify-content:center;color:white;text-align:center}
+.panel{width:90%;max-width:390px;padding:25px;background:#102b4c;border:2px solid #168cff;border-radius:22px;box-shadow:0 0 30px #168cff55}
+h1{font-size:29px;margin:5px 0 12px}
+p{line-height:1.5;color:#d5e8ff}
+button{border:0;border-radius:13px;background:#168cff;color:white;font-size:18px;font-weight:bold;padding:14px 24px;margin:7px;cursor:pointer}
+#controls{position:fixed;bottom:18px;left:0;width:100%;display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+.group{display:flex;gap:7px;pointer-events:auto}
+.control{width:57px;height:55px;padding:0;background:#0c315dcc;border:1px solid #65baff;font-size:24px;touch-action:none}
+#hint{position:fixed;bottom:82px;left:0;width:100%;text-align:center;color:white;font-size:11px;text-shadow:0 2px 4px black;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div>⭐ <span id="score">0</span></div>
+ <div>🪙 <span id="coins">0</span></div>
+</div>
+<div id="boost"></div>
+<div id="hint">SWIPE LEFT/RIGHT • UP TO JUMP • DOWN TO SLIDE</div>
+
+<div id="menu">
+ <div class="panel">
+  <h1>🚆 ATUGONZA<br>SUBWAY RUNNER 3D</h1>
+  <p>Run through the city, dodge trains, collect coins and power-ups. How far can you go?</p>
+  <button id="play">PLAY GAME</button>
+  <p style="font-size:12px">A new endless running adventure!</p>
+ </div>
+</div>
+
+<div id="controls">
+ <div class="group">
+  <button class="control" id="left">◀</button>
+  <button class="control" id="right">▶</button>
+ </div>
+ <div class="group">
+  <button class="control" id="slide">▼</button>
+  <button class="control" id="jump">▲</button>
+ </div>
+</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8bc9ed);
+scene.fog=new THREE.Fog(0x8bc9ed,45,145);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+camera.position.set(0,6.5,11);
+camera.lookAt(0,2,-5);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x526477,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.3);
+sun.position.set(-8,15,8);
+sun.castShadow=true;
+scene.add(sun);
+
+const mat=(color,roughness=.75)=>new THREE.MeshStandardMaterial({color,roughness});
+const blue=mat(0x0877e8),dark=mat(0x182638),silver=mat(0xb9c6d1),black=mat(0x101820),red=mat(0xc62828),yellow=mat(0xffd32a),glass=new THREE.MeshStandardMaterial({color:0x173d55,metalness:.35,roughness:.2});
+const floor= new THREE.Mesh(new THREE.PlaneGeometry(200,260),mat(0x424b52));
+floor.rotation.x=-Math.PI/2;
+floor.position.set(0,-.15,-65);
+scene.add(floor);
+
+// Tracks and sleepers
+for(let lane=0;lane<3;lane++){
+ const x=(lane-1)*3;
+ for(let side of [-1,1]){
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.16,240),silver);
+  rail.position.set(x+side*.85,.02,-65);
+  scene.add(rail);
+ }
+ for(let z=-180;z<35;z+=2.5){
+  const sleeper=new THREE.Mesh(new THREE.BoxGeometry(2.2,.13,.35),mat(0x554b40));
+  sleeper.position.set(x,-.02,z);
+  scene.add(sleeper);
+ }
+}
+
+// City buildings
+const buildings=[];
+for(let side of [-1,1]){
+ for(let i=0;i<28;i++){
+  const h=7+Math.random()*19;
+  const w=3+Math.random()*4;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,5+Math.random()*5),mat([0x687e91,0x8796a4,0x536b7d,0x9b9a8c][Math.floor(Math.random()*4)]));
+  b.position.set(side*(8+Math.random()*7),h/2,-i*9-8);
+  scene.add(b);
+  buildings.push(b);
+  for(let y=2;y<h-1;y+=2.5){
+   for(let x=-w/2+.6;x<w/2;x+=1.4){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(.65,.8,.05),glass);
+    win.position.set(b.position.x+x,y,b.position.z+2.55);
+    scene.add(win);
+    buildings.push(win);
+   }
+  }
+ }
+}
+
+// Player character
+const player=new THREE.Group();
+scene.add(player);
+player.position.set(0,0,2);
+
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.85,1.15,.48),blue);
+torso.position.y=1.55;
+torso.castShadow=true;
+player.add(torso);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.37,20,16),mat(0xb87950));
+head.position.y=2.4;
+player.add(head);
+
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12,0,Math.PI*2,0,Math.PI/2),dark);
+hair.position.y=2.53;
+player.add(hair);
+
+const legs=[],arms=[];
+for(let s of [-1,1]){
+ const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.85,.35),dark);
+ leg.position.set(s*.25,.52,0);
+ player.add(leg);legs.push(leg);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.85,.27),blue);
+ arm.position.set(s*.57,1.55,0);
+ player.add(arm);arms.push(arm);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.36,.18,.55),black);
+ shoe.position.set(s*.25,.12,-.08);
+ player.add(shoe);
+}
+
+let lane=1;
+let score=0,coins=0,speed=18;
+let running=false,gameEnded=false;
+let jumping=false,sliding=false;
+let jumpTime=0,slideTime=0;
+let boostTime=0,magnetTime=0,shieldTime=0;
+let spawnTimer=0,lastTime=0;
+let objects=[];
+let sceneryTimer=0;
+
+const scoreEl=document.getElementById("score");
+const coinsEl=document.getElementById("coins");
+const boostEl=document.getElementById("boost");
+const menu=document.getElementById("menu");
+
+function box(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+function makeTrain(lane,z){
+ const g=new THREE.Group();
+ const x=(lane-1)*3;
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ // Three connected passenger coaches
+ for(let i=0;i<3;i++){
+  const cz=-7.5+i*7.5;
+  box(g,2.55,3.4,7.3,red,0,1.85,cz);
+  box(g,2.6,.16,7.4,silver,0,3.57,cz);
+  box(g,2.58,.13,7.4,yellow,0,.65,cz);
+
+  // Coach windows on both sides
+  for(let side of [-1,1]){
+   for(let j=0;j<3;j++){
+    box(g,.055,1.05,1.45,glass,side*1.29,2.35,cz-2.2+j*2.1);
+   }
+   box(g,.07,2.15,.12,silver,side*1.31,1.8,cz+3.4);
+  }
+
+  // Wheels
+  for(let side of [-1,1]){
+   for(let wz of [-2.5,2.5]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.18,12),black);
+    wheel.rotation.z=Math.PI/2;
+    wheel.position.set(side*1.3,.45,cz+wz);
+    g.add(wheel);
+   }
+  }
+ }
+ // Front cab
+ box(g,2.6,.9,1.1,red,0,2.65,4);
+ box(g,1.9,.7,.08,glass,0,2.9,4.58);
+ box(g,.6,.2,.08,yellow,-.7,1.1,4.59);
+ box(g,.6,.2,.08,yellow,.7,1.1,4.59);
+
+ addObject(g,"train",lane);
+}
+
+function makeBarrier(lane,z){
+ const g=new THREE.Group();
+ const x=(lane-1)*3;
+ g.position.set(x,0,z);
+ scene.add(g);
+ box(g,1.8,1.35,.6,yellow,0,.75,0);
+ box(g,1.9,.18,.68,red,0,1.35,0);
+ addObject(g,"barrier",lane);
+}
+
+function makeCoin(lane,z){
+ const g=new THREE.Group();
+ g.position.set((lane-1)*3,1.25,z);
+ scene.add(g);
+ const c=new THREE.Mesh(new THREE.TorusGeometry(.43,.13,10,20),yellow);
+ g.add(c);
+ addObject(g,"coin",lane);
+}
+
+function makePower(lane,z,type){
+ const g=new THREE.Group();
+ g.position.set((lane-1)*3,1.3,z);
+ scene.add(g);
+ const color=type==="magnet"?0xff5cce:type==="shield"?0x55eaff:0x9dff44;
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.55,18,14),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.8}));
+ g.add(orb);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.07,8,24),yellow);
+ ring.rotation.x=Math.PI/2;
+ g.add(ring);
+ addObject(g,type,lane);
+}
+
+function addObject(g,type,lane){
+ objects.push({mesh:g,type,lane,passed:false});
+}
+
+function spawn(){
+ const lane=Math.floor(Math.random()*3);
+ const r=Math.random();
+ if(r<.34){
+  makeCoin(lane,-100);
+  if(Math.random()<.65)makeCoin(lane,-104);
+  if(Math.random()<.65)makeCoin(lane,-108);
+ }else if(r<.55){
+  makeTrain(lane,-105);
+ }else if(r<.78){
+  makeBarrier(lane,-100);
+ }else{
+  const power=["boost","magnet","shield"][Math.floor(Math.random()*3)];
+  makePower(lane,-100,power);
+ }
+}
+
+function jump(){
+ if(!running||sliding||jumping)return;
+ jumping=true;
+ jumpTime=.9;
+}
+function slide(){
+ if(!running||jumping||sliding)return;
+ sliding=true;
+ slideTime=.65;
+}
+function moveLeft(){if(running)lane=Math.max(0,lane-1)}
+function moveRight(){if(running)lane=Math.min(2,lane+1)}
+
+document.getElementById("left").onclick=moveLeft;
+document.getElementById("right").onclick=moveRight;
+document.getElementById("jump").onclick=jump;
+document.getElementById("slide").onclick=slide;
+
+let startX=0,startY=0;
+renderer.domElement.addEventListener("touchstart",e=>{
+ startX=e.changedTouches[0].clientX;
+ startY=e.changedTouches[0].clientY;
+},{passive:true});
+renderer.domElement.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].clientX-startX;
+ const dy=e.changedTouches[0].clientY-startY;
+ if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){
+  dx>0?moveRight():moveLeft();
+ }else if(Math.abs(dy)>35){
+  dy<0?jump():slide();
+ }
+},{passive:true});
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a")moveLeft();
+ if(e.key==="ArrowRight"||e.key==="d")moveRight();
+ if(e.key==="ArrowUp"||e.key==="w")jump();
+ if(e.key==="ArrowDown"||e.key==="s")slide();
+});
+
+function start(){
+ objects.forEach(o=>scene.remove(o.mesh));
+ objects=[];
+ lane=1;score=0;coins=0;speed=18;
+ jumping=false;sliding=false;
+ jumpTime=0;slideTime=0;
+ boostTime=0;magnetTime=0;shieldTime=0;
+ spawnTimer=0;
+ player.position.set(0,0,2);
+ running=true;gameEnded=false;
+ scoreEl.textContent="0";
+ coinsEl.textContent="0";
+ boostEl.textContent="";
+ menu.style.display="none";
+}
+
+function gameOver(){
+ if(gameEnded)return;
+ running=false;gameEnded=true;
+ menu.style.display="flex";
+ menu.querySelector("h1").innerHTML="GAME OVER";
+ menu.querySelector("p").innerHTML="Your score: "+Math.floor(score)+"<br>Coins collected: "+coins;
+ document.getElementById("play").textContent="PLAY AGAIN";
+}
+
+document.getElementById("play").onclick=start;
+
+function update(dt){
+ if(!running)return;
+
+ score+=dt*speed*.55;
+ speed=Math.min(34,18+score*.003);
+
+ if(boostTime>0)boostTime-=dt;
+ if(magnetTime>0)magnetTime-=dt;
+ if(shieldTime>0)shieldTime-=dt;
+
+ boostEl.textContent=
+  boostTime>0?"⚡ HIGH JUMP "+Math.ceil(boostTime)+"s":
+  magnetTime>0?"🧲 COIN MAGNET "+Math.ceil(magnetTime)+"s":
+  shieldTime>0?"🛡️ SHIELD "+Math.ceil(shieldTime)+"s":"";
+
+ // Smooth lane movement
+ const targetX=(lane-1)*3;
+ player.position.x+=(targetX-player.position.x)*Math.min(1,dt*12);
+
+ // Jump animation
+ if(jumping){
+  jumpTime-=dt;
+  const height=boostTime>0?6:3.5;
+  player.position.y=Math.sin((.9-jumpTime)/.9*Math.PI)*height;
+  if(jumpTime<=0){
+   jumping=false;
+   player.position.y=0;
+  }
+ }
+
+ // Slide animation
+ if(sliding){
+  slideTime-=dt;
+  player.scale.y=.55;
+  if(slideTime<=0){
+   sliding=false;
+   player.scale.y=1;
+  }
+ }
+
+ // Running animation
+ const t=performance.now()*.012;
+ if(!jumping&&!sliding){
+  legs.forEach((l,i)=>l.rotation.x=Math.sin(t+i*Math.PI)*.65);
+  arms.forEach((a,i)=>a.rotation.x=Math.sin(t+i*Math.PI+Math.PI)*.6);
+ }
+
+ // Spawn obstacles
+ spawnTimer+=dt;
+ const interval=Math.max(.65,1.35-score/1500);
+ if(spawnTimer>interval){
+  spawn();
+  spawnTimer=0;
+ }
+
+ // Move scenery
+ buildings.forEach(b=>{
+  b.position.z+=speed*dt;
+  if(b.position.z>25)b.position.z-=250;
+ });
+
+ // Move and check objects
+ for(let i=objects.length-1;i>=0;i--){
+  const o=objects[i];
+  o.mesh.position.z+=speed*dt;
+
+  if(o.type==="coin"||o.type==="boost"||o.type==="magnet"||o.type==="shield"){
+   o.mesh.rotation.y+=dt*2.5;
+  }
+
+  const distance=Math.abs(o.mesh.position.z-player.position.z);
+  const sameLane=Math.abs(o.mesh.position.x-player.position.x)<1.35;
+
+  if(sameLane&&distance<1.7){
+   if(o.type==="coin"){
+    coins++;
+    score+=10;
+    o.passed=true;
+   }else if(o.type==="boost"){
+    boostTime=30;
+    o.passed=true;
+   }else if(o.type==="magnet"){
+    magnetTime=12;
+    o.passed=true;
+   }else if(o.type==="shield"){
+    shieldTime=10;
+    o.passed=true;
+   }else if(o.type==="barrier"){
+    if(!jumping&&!shieldTime>0&&!sliding)gameOver();
+    o.passed=true;
+   }else if(o.type==="train"){
+    if(player.position.y<3.5&&!shieldTime>0)gameOver();
+    o.passed=true;
+   }
+  }
+
+  // Magnet pulls nearby coins
+  if(o.type==="coin"&&magnetTime>0&&distance<13){
+   o.mesh.position.x+=(player.position.x-o.mesh.position.x)*dt*4;
+  }
+
+  if(o.passed||o.mesh.position.z>18){
+   scene.remove(o.mesh);
+   objects.splice(i,1);
+  }
+ }
+
+ scoreEl.textContent=Math.floor(score);
+ coinsEl.textContent=coins;
+}
+
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-lastTime)/1000||0,.04);
+ lastTime=now;
+ update(dt);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
