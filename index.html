@@ -773,7 +773,7 @@ if(chaseActive){
 
  // Running animation
  const t=performance.now()*.012;
- if(!jumping&&!sliding){
+ if(!sliding){
   legs.forEach((l,i)=>l.rotation.x=Math.sin(t+i*Math.PI)*.65);
   arms.forEach((a,i)=>a.rotation.x=Math.sin(t+i*Math.PI+Math.PI)*.6);
  }
