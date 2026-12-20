@@ -257,19 +257,48 @@ function addObject(g,type,lane){
 }
 
 function spawn(){
- const lane=Math.floor(Math.random()*3);
+ const difficulty=Math.min(1,score/2500);
+ const firstLane=Math.floor(Math.random()*3);
  const r=Math.random();
- if(r<.34){
-  makeCoin(lane,-100);
-  if(Math.random()<.65)makeCoin(lane,-104);
-  if(Math.random()<.65)makeCoin(lane,-108);
- }else if(r<.55){
-  makeTrain(lane,-105);
- }else if(r<.78){
-  makeBarrier(lane,-100);
- }else{
+
+ // Early game: simple obstacles
+ if(score<300){
+  if(r<.35){
+   makeCoin(firstLane,-100);
+   makeCoin(firstLane,-104);
+   makeCoin(firstLane,-108);
+  }else if(r<.60){
+   makeTrain(firstLane,-105);
+  }else if(r<.85){
+   makeBarrier(firstLane,-100);
+  }else{
+   const power=["boost","magnet","shield"][Math.floor(Math.random()*3)];
+   makePower(firstLane,-100,power);
+  }
+  return;
+ }
+
+ // Later game: two lanes become dangerous
+ const safeLane=(firstLane+1+Math.floor(Math.random()*2))%3;
+ const dangerousLanes=[0,1,2].filter(l=>l!==safeLane);
+
+ makeTrain(dangerousLanes[0],-105);
+
+ if(Math.random()<.55+difficulty*.3){
+  makeBarrier(dangerousLanes[1],-100);
+ }
+
+ // Reward players who use the safe lane
+ if(Math.random()<.65){
+  for(let i=0;i<4;i++){
+   makeCoin(safeLane,-100-i*3);
+  }
+ }
+
+ // Occasionally place a power-up in the safe lane
+ if(Math.random()<.12){
   const power=["boost","magnet","shield"][Math.floor(Math.random()*3)];
-  makePower(lane,-100,power);
+  makePower(safeLane,-115,power);
  }
 }
 
@@ -344,7 +373,7 @@ function update(dt){
  if(!running)return;
 
  score+=dt*speed*.55;
- speed=Math.min(34,18+score*.003);
+ speed=Math.min(38,18+score*.006);
 
  if(boostTime>0)boostTime-=dt;
  if(magnetTime>0)magnetTime-=dt;
@@ -389,7 +418,7 @@ function update(dt){
 
  // Spawn obstacles
  spawnTimer+=dt;
- const interval=Math.max(.65,1.35-score/1500);
+ const interval=Math.max(.72,1.4-score/1800);
  if(spawnTimer>interval){
   spawn();
   spawnTimer=0;
