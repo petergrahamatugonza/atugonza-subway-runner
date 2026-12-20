@@ -581,7 +581,13 @@ function spawn(){
 
 function update(dt){
  if(!running)return;
-
+// High-jump boost countdown
+if(jumpBoostTime>0){
+  jumpBoostTime-=dt;
+  if(jumpBoostTime<0){
+    jumpBoostTime=0;
+  }
+}
  score+=speed*dt*12;
  speed=Math.min(.9,.48+score/12000);
  scoreEl.textContent=Math.floor(score);
