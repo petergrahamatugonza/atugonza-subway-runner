@@ -318,12 +318,13 @@ function addObject(g,type,lane){
  });
 }
 
+
 function spawn(){
  const difficulty=Math.min(1,score/2500);
  const firstLane=Math.floor(Math.random()*3);
  const r=Math.random();
 
- // Early game: simple obstacles
+ // Easier obstacles at the beginning
  if(score<300){
   if(r<.35){
    makeCoin(firstLane,-100);
@@ -334,35 +335,40 @@ function spawn(){
   }else if(r<.85){
    makeBarrier(firstLane,-100);
   }else{
-   const power=["boost","magnet","shield"][Math.floor(Math.random()*3)];
+   const power=["boost","magnet","shield"][
+    Math.floor(Math.random()*3)
+   ];
    makePower(firstLane,-100,power);
   }
   return;
  }
 
- // Later game: two lanes become dangerous
+ // Harder obstacle combinations
  const safeLane=(firstLane+1+Math.floor(Math.random()*2))%3;
  const dangerousLanes=[0,1,2].filter(l=>l!==safeLane);
 
  makeTrain(dangerousLanes[0],-105);
 
  if(Math.random()<.55+difficulty*.3){
-  makeBarrier(dangerousLanes[1],-100);
+  makeBarrier(dangerousLanes[1],-105);
  }
 
- // Reward players who use the safe lane
+ // Coins in the safe lane
  if(Math.random()<.65){
   for(let i=0;i<4;i++){
    makeCoin(safeLane,-100-i*3);
   }
  }
 
- // Occasionally place a power-up in the safe lane
+ // Occasional power-up
  if(Math.random()<.12){
-  const power=["boost","magnet","shield"][Math.floor(Math.random()*3)];
+  const power=["boost","magnet","shield"][
+   Math.floor(Math.random()*3)
+  ];
   makePower(safeLane,-115,power);
  }
 }
+
 
 function jump(){
  if(!running||sliding||jumping)return;
@@ -546,7 +552,12 @@ if(o.moving){
   const sideDistance=Math.abs(o.mesh.position.x-player.position.x);
 const sameLane=sideDistance<1.35;
 
-// Reward a close dodge
+
+const distance=Math.abs(o.mesh.position.z-player.position.z);
+const sideDistance=Math.abs(o.mesh.position.x-player.position.x);
+const sameLane=sideDistance<1.35;
+
+// Reward a narrow escape
 if(
  (o.type==="train"||o.type==="barrier") &&
  !o.nearMiss &&
@@ -560,36 +571,46 @@ if(
  coins+=2;
 }
 
-  if(o.type==="coin"){
- coins++;
- score+=10;
- coinStreak++;
+// Collect objects and handle collisions
+if(sameLane&&distance<1.7){
+ if(o.type==="coin"){
+  coins++;
+  score+=10;
+  coinStreak++;
 
- // Extra reward for collecting five coins
- if(coinStreak%5===0){
-  coins+=5;
-  score+=50;
+  if(coinStreak%5===0){
+   coins+=5;
+   score+=50;
+  }
+
+  o.passed=true;
+
+ }else if(o.type==="boost"){
+  boostTime=30;
+  o.passed=true;
+
+ }else if(o.type==="magnet"){
+  magnetTime=12;
+  o.passed=true;
+
+ }else if(o.type==="shield"){
+  shieldTime=10;
+  o.passed=true;
+
+ }else if(o.type==="barrier"){
+  if(!jumping&&shieldTime<=0&&!sliding){
+   gameOver();
+  }
+  o.passed=true;
+
+ }else if(o.type==="train"){
+  if(player.position.y<3.5&&shieldTime<=0){
+   gameOver();
+  }
+  o.passed=true;
  }
+}
 
- o.passed=true;
-  }
-   }else if(o.type==="boost"){
-    boostTime=30;
-    o.passed=true;
-   }else if(o.type==="magnet"){
-    magnetTime=12;
-    o.passed=true;
-   }else if(o.type==="shield"){
-    shieldTime=10;
-    o.passed=true;
-   }else if(o.type==="barrier"){
-    if(!jumping&&!shieldTime>0&&!sliding)gameOver();
-    o.passed=true;
-   }else if(o.type==="train"){
-    if(player.position.y<3.5&&!shieldTime>0)gameOver();
-    o.passed=true;
-   }
-  }
 
   // Magnet pulls nearby coins
   if(o.type==="coin"&&magnetTime>0&&distance<13){
