@@ -138,36 +138,193 @@ for(let side of [-1,1]){
  }
 }
 
-// Player character
+
+// REALISTIC HUMAN PLAYER
 const player=new THREE.Group();
 scene.add(player);
 player.position.set(0,0,2);
 
-const torso=new THREE.Mesh(new THREE.BoxGeometry(.85,1.15,.48),blue);
-torso.position.y=1.55;
-torso.castShadow=true;
-player.add(torso);
+const skin=mat(0xb87950,.65);
+const skinLight=mat(0xc98c65,.65);
+const hairMat=mat(0x211b19);
+const jacket=mat(0x0877e8,.65);
+const jacketDark=mat(0x064c9b);
+const trousers=mat(0x182638);
+const shoes=mat(0x101820);
+const white=mat(0xffffff);
+const eyesMat=mat(0x21150f);
+const mouthMat=mat(0x51251e);
 
-const head=new THREE.Mesh(new THREE.SphereGeometry(.37,20,16),mat(0xb87950));
-head.position.y=2.4;
+function humanPart(parent,geometry,material,x,y,z){
+ const m=new THREE.Mesh(geometry,material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+function capsule(parent,radius,length,material,x,y,z){
+ return humanPart(
+  parent,
+  new THREE.CapsuleGeometry(radius,length,5,12),
+  material,x,y,z
+ );
+}
+
+// Waist and body
+const waist=capsule(player,.29,.3,trousers,0,1.05,0);
+
+const torso=capsule(player,.36,.72,jacket,0,1.65,0);
+torso.scale.set(1.12,1,0.85);
+
+// Chest and shoulders
+for(const s of [-1,1]){
+ humanPart(
+  player,
+  new THREE.SphereGeometry(.23,16,12),
+  jacket,s*.34,1.95,0
+ );
+}
+
+// Jacket front detail
+humanPart(player,
+ new THREE.BoxGeometry(.035,.8,.025),
+ jacketDark,0,1.65,.31
+);
+
+// Neck
+capsule(player,.13,.2,skin,0,2.22,0);
+
+// Head
+const head=new THREE.Group();
+head.position.set(0,2.55,0);
 player.add(head);
 
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12,0,Math.PI*2,0,Math.PI/2),dark);
-hair.position.y=2.53;
-player.add(hair);
+humanPart(head,
+ new THREE.SphereGeometry(.34,32,24),
+ skin,0,0,0
+);
 
-const legs=[],arms=[];
-for(let s of [-1,1]){
- const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.85,.35),dark);
- leg.position.set(s*.25,.52,0);
- player.add(leg);legs.push(leg);
- const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.85,.27),blue);
- arm.position.set(s*.57,1.55,0);
- player.add(arm);arms.push(arm);
- const shoe=new THREE.Mesh(new THREE.BoxGeometry(.36,.18,.55),black);
- shoe.position.set(s*.25,.12,-.08);
- player.add(shoe);
+// Ears
+for(const s of [-1,1]){
+ humanPart(head,
+  new THREE.SphereGeometry(.09,16,12),
+  skin,s*.34,-.02,0
+ );
 }
+
+// Hair
+const hairTop=new THREE.Mesh(
+ new THREE.SphereGeometry(.355,24,16,0,Math.PI*2,0,Math.PI/1.8),
+ hairMat
+);
+hairTop.position.y=.12;
+head.add(hairTop);
+
+humanPart(head,
+ new THREE.SphereGeometry(.29,20,16),
+ hairMat,0,.02,-.17
+);
+
+// Eyes and eyebrows
+for(const s of [-1,1]){
+ humanPart(head,
+  new THREE.SphereGeometry(.045,12,10),
+  white,s*.12,.035,.296
+ );
+
+ humanPart(head,
+  new THREE.SphereGeometry(.022,12,10),
+  eyesMat,s*.12,.035,.333
+ );
+
+ humanPart(head,
+  new THREE.BoxGeometry(.11,.025,.025),
+  hairMat,s*.12,.105,.30
+ );
+}
+
+// Nose
+humanPart(head,
+ new THREE.SphereGeometry(.055,12,10),
+ skinLight,0,-.055,.33
+);
+
+// Mouth
+humanPart(head,
+ new THREE.BoxGeometry(.105,.025,.025),
+ mouthMat,0,-.16,.316
+);
+
+// Articulated arms and legs
+const legs=[];
+const arms=[];
+
+for(const s of [-1,1]){
+
+ // Arms pivot at shoulders
+ const arm=new THREE.Group();
+ arm.position.set(s*.43,1.95,0);
+ player.add(arm);
+ arms.push(arm);
+
+ capsule(arm,.135,.34,jacket,0,-.25,0);
+
+ // Elbow and forearm
+ const elbow=new THREE.Group();
+ elbow.position.y=-.48;
+ arm.add(elbow);
+
+ humanPart(elbow,
+  new THREE.SphereGeometry(.13,14,12),
+  skin,0,0,0
+ );
+
+ capsule(elbow,.105,.34,skin,0,-.22,0);
+
+ // Hand
+ humanPart(elbow,
+  new THREE.SphereGeometry(.115,16,12),
+  skin,0,-.46,.015
+ );
+
+ // Legs pivot at hips
+ const leg=new THREE.Group();
+ leg.position.set(s*.19,1.05,0);
+ player.add(leg);
+ legs.push(leg);
+
+ capsule(leg,.16,.38,trousers,0,-.23,0);
+
+ // Knee
+ humanPart(leg,
+  new THREE.SphereGeometry(.145,16,12),
+  trousers,0,-.49,0
+ );
+
+ // Lower leg
+ const lower=new THREE.Group();
+ lower.position.y=-.49;
+ leg.add(lower);
+
+ capsule(lower,.115,.36,trousers,0,-.22,0);
+
+ // Running shoe
+ const shoe=new THREE.Mesh(
+  new THREE.BoxGeometry(.32,.15,.48),
+  shoes
+ );
+ shoe.position.set(0,-.49,.08);
+ shoe.castShadow=true;
+ lower.add(shoe);
+
+ humanPart(lower,
+  new THREE.BoxGeometry(.32,.045,.48),
+  white,0,-.56,.08
+ );
+}
+
 
 let lane=1;
 let score=0,coins=0,speed=18;
