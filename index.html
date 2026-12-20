@@ -338,6 +338,7 @@ let jumpTime=0,slideTime=0;
 let boostTime=0,magnetTime=0,shieldTime=0;
 let spawnTimer=0,lastTime=0;
 let objects=[];
+ let ridingTrain=null;
 let sceneryTimer=0;
 
 let chaseActive=false;
@@ -621,6 +622,13 @@ function spawn(){
 
 function jump(){
  if(!running||sliding||jumping)return;
+
+ if(ridingTrain){
+  ridingTrain.riding=false;
+  ridingTrain=null;
+  player.position.y=3.7;
+ }
+
  jumping=true;
  jumpTime=.9;
  playSound("jump");
