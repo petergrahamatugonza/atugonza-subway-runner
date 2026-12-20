@@ -549,8 +549,7 @@ if(o.moving){
  }
 }
   const distance=Math.abs(o.mesh.position.z-player.position.z);
-  const trainFront=o.mesh.position.z+15;
-const trainHitDistance=Math.abs(trainFront-player.position.z);
+  
   const sideDistance=Math.abs(o.mesh.position.x-player.position.x);
 const sameLane=sideDistance<1.35;
 
@@ -572,11 +571,33 @@ if(
 }
 
 // Collect objects and handle collisions
-if(sameLane&&(
- o.type==="train"
- ? trainHitDistance<2.5
- : distance<3.2
-)){
+
+// Train collision: check the full length of the train
+if(o.type==="train" && !o.passed){
+
+ const trainBack=o.mesh.position.z-11.2;
+ const trainFront=o.mesh.position.z+11.2;
+
+ const trainOverlap=
+  player.position.z>=trainBack-1 &&
+  player.position.z<=trainFront+1;
+
+ const trainSide=
+  Math.abs(o.mesh.position.x-player.position.x)<1.65;
+
+ if(trainOverlap&&trainSide){
+  if(player.position.y<3.5&&shieldTime<=0){
+   gameOver();
+  }
+  o.passed=true;
+ }
+
+}
+
+// Other objects
+else if(
+ sameLane&&distance<3.2
+){
  if(o.type==="coin"){
   coins++;
   score+=10;
@@ -586,7 +607,6 @@ if(sameLane&&(
    coins+=5;
    score+=50;
   }
-
   o.passed=true;
 
  }else if(o.type==="boost"){
@@ -602,13 +622,7 @@ if(sameLane&&(
   o.passed=true;
 
  }else if(o.type==="barrier"){
-  if(!jumping&&shieldTime<=0&&!sliding){
-   gameOver();
-  }
-  o.passed=true;
-
- }else if(o.type==="train"){
-  if(player.position.y<3.5&&shieldTime<=0){
+  if(!jumping&&shieldTime<=0){
    gameOver();
   }
   o.passed=true;
