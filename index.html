@@ -575,8 +575,8 @@ if(
 // Train collision: check the full length of the train
 if(o.type==="train" && !o.passed){
 
- const trainBack=o.mesh.position.z-11.2;
- const trainFront=o.mesh.position.z+11.2;
+ const trainBack=o.mesh.position.z-10.5;
+ const trainFront=o.mesh.position.z+10.5;
 
  const trainOverlap=
   player.position.z>=trainBack-1 &&
