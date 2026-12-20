@@ -623,11 +623,13 @@ function jump(){
  if(!running||sliding||jumping)return;
  jumping=true;
  jumpTime=.9;
+ playSound("jump");
 }
 function slide(){
  if(!running||jumping||sliding)return;
  sliding=true;
  slideTime=.65;
+ playSound("slide");
 }
 function moveLeft(){if(running)lane=Math.max(0,lane-1)}
 function moveRight(){if(running)lane=Math.min(2,lane+1)}
