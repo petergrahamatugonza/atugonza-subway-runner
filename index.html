@@ -563,7 +563,19 @@ function gameOver(){
 function spawn(){
  const laneIndex=Math.floor(Math.random()*3);
  const r=Math.random();
- const type=r<.4?'coin':r<.72?'train':'barrier';
+
+ let type;
+
+ if(r<0.38){
+   type='coin';
+ }else if(r<0.58){
+   type='train';
+ }else if(r<0.78){
+   type='barrier';
+ }else{
+   type='boost';
+ }
+
  createObject(type,laneIndex,-85);
 }
 
@@ -645,7 +657,13 @@ if(
 
     const type=o.userData.type;
 
-    // Collect coins when close to the player
+    // Collect high-jump boost
+if(type==='boost'&&distance<1.5){
+  jumpBoostTime=30;
+  o.userData.passed=true;
+  scene.remove(o);
+}
+   // Collect coins when close to the player
     if(type==='coin'&&distance<1.2){
       coins++;
       coinsEl.textContent=coins;
