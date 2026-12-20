@@ -549,6 +549,8 @@ if(o.moving){
  }
 }
   const distance=Math.abs(o.mesh.position.z-player.position.z);
+  const trainFront=o.mesh.position.z+15;
+const trainHitDistance=Math.abs(trainFront-player.position.z);
   const sideDistance=Math.abs(o.mesh.position.x-player.position.x);
 const sameLane=sideDistance<1.35;
 
@@ -570,7 +572,11 @@ if(
 }
 
 // Collect objects and handle collisions
-if(sameLane&&distance<3.2){
+if(sameLane&&(
+ o.type==="train"
+ ? trainHitDistance<2.5
+ : distance<3.2
+)){
  if(o.type==="coin"){
   coins++;
   score+=10;
