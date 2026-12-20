@@ -141,9 +141,11 @@ for(let side of [-1,1]){
 
 // REALISTIC HUMAN PLAYER
 const player=new THREE.Group();
+const characterModel=new THREE.Group();
+player.add(characterModel);
 scene.add(player);
 player.position.set(0,0,2);
- player.rotation.y = 0;
+characterModel.rotation.y = Math.PI;
 
 const skin=mat(0xb87950,.65);
 const skinLight=mat(0xc98c65,.65);
