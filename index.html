@@ -651,10 +651,11 @@ objects.forEach(o=>{
 // Land on an approaching train roof
 if(
   o.userData.type==='train' &&
-  o.userData.lane===lane &&
-  jumping &&
-  player.position.y>=3.5 &&
-  Math.abs(player.position.z-o.position.z)<=11.4
+o.userData.lane===lane &&
+jumpBoostTime>0 &&
+jumping &&
+player.position.y>=3.5 &&
+Math.abs(player.position.z-o.position.z)<=11.4
 ){
   ridingTrain=o;
   jumping=false;
