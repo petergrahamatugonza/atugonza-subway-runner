@@ -96,11 +96,14 @@ for(let lane=0;lane<3;lane++){
  const x=(lane-1)*3;
 
  for(let side of [-1,1]){
-  const rail=new THREE.Mesh(
-   new THREE.BoxGeometry(.13,.16,240),silver
-  );
-  rail.position.set(x+side*.85,.02,-65);
-  scene.add(rail);
+  for(let z=-180;z<35;z+=10){
+   const rail=new THREE.Mesh(
+    new THREE.BoxGeometry(.13,.16,10),silver
+   );
+   rail.position.set(x+side*.85,.02,z);
+   scene.add(rail);
+   trackParts.push(rail);
+  }
  }
 
  for(let z=-180;z<35;z+=2.5){
