@@ -820,6 +820,7 @@ if(o.type==="train" && !o.passed){
   Math.abs(o.mesh.position.x-player.position.x)<1.65;
 
  if(trainOverlap&&trainSide){
+    playSound("crash");
   if(player.position.y<3.5&&shieldTime<=0){
    gameOver();
   }
@@ -844,18 +845,22 @@ else if(
   o.passed=true;
 
  }else if(o.type==="boost"){
-  boostTime=30;
+  boostTime=10;
+    playSound("power");
   o.passed=true;
 
  }else if(o.type==="magnet"){
   magnetTime=12;
+    playSound("power");
   o.passed=true;
 
  }else if(o.type==="shield"){
   shieldTime=10;
+    playSound("power");
   o.passed=true;
 
  }else if(o.type==="barrier"){
+    playSound("crash");
   if(!jumping&&shieldTime<=0){
    gameOver();
   }
