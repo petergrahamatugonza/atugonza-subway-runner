@@ -270,7 +270,7 @@ for(const s of [-1,1]){
  // Arms pivot at shoulders
  const arm=new THREE.Group();
  arm.position.set(s*.43,1.95,0);
- player.add(arm);
+ characterModel.add(arm);
  arms.push(arm);
 
  capsule(arm,.135,.34,jacket,0,-.25,0);
@@ -296,7 +296,7 @@ for(const s of [-1,1]){
  // Legs pivot at hips
  const leg=new THREE.Group();
  leg.position.set(s*.19,1.05,0);
- player.add(leg);
+characterModel.add(leg);
  legs.push(leg);
 
  capsule(leg,.16,.38,trousers,0,-.23,0);
