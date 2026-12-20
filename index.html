@@ -750,16 +750,22 @@ if(chaseActive){
  const targetX=(lane-1)*3;
  player.position.x+=(targetX-player.position.x)*Math.min(1,dt*12);
 
- // Jump animation
- if(jumping){
-  jumpTime-=dt;
-  const height=boostTime>0?6:3.5;
-  player.position.y=Math.sin((.9-jumpTime)/.9*Math.PI)*height;
-  if(jumpTime<=0){
-   jumping=false;
-   player.position.y=0;
-  }
+ // Jump and train roof movement
+if(ridingTrain){
+ player.position.y=3.7;
+ legs.forEach((l,i)=>l.rotation.x=Math.sin(t+i*Math.PI)*.65);
+ arms.forEach((a,i)=>a.rotation.x=Math.sin(t+i*Math.PI+Math.PI)*.6);
+}
+else if(jumping){
+ jumpTime-=dt;
+ const height=boostTime>0?6:3.5;
+ player.position.y=Math.sin((.9-jumpTime)/.9*Math.PI)*height;
+
+ if(jumpTime<=0){
+  jumping=false;
+  player.position.y=0;
  }
+}
 
  // Slide animation
  if(sliding){
