@@ -614,7 +614,12 @@ function gameOver(){
  document.getElementById("play").textContent="PLAY AGAIN";
 }
 
-document.getElementById("play").onclick=start;
+const playButton = document.getElementById("play");
+
+playButton.addEventListener("click", function(e) {
+ e.preventDefault();
+ start();
+});
 
 function update(dt){
  if(!running)return;
