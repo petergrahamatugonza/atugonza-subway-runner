@@ -535,19 +535,7 @@ if(chaseActive){
    o.mesh.rotation.y+=dt*2.5;
   }
 
-  // Moving trains shift sideways between lanes
-if(o.moving){
- o.mesh.position.x+=o.moveDir*1.3*dt;
-
- if(o.mesh.position.x>=3){
-  o.mesh.position.x=3;
-  o.moveDir=-1;
- }
- if(o.mesh.position.x<=-3){
-  o.mesh.position.x=-3;
-  o.moveDir=1;
- }
-}
+  
   const distance=Math.abs(o.mesh.position.z-player.position.z);
   
   const sideDistance=Math.abs(o.mesh.position.x-player.position.x);
