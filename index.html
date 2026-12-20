@@ -664,6 +664,7 @@ chaseCrew.visible=false;
 }
 
 function gameOver(){
+  playSound("gameover");
  if(gameEnded)return;
  running=false;gameEnded=true;
  menu.style.display="flex";
