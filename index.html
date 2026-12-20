@@ -89,18 +89,28 @@ floor.rotation.x=-Math.PI/2;
 floor.position.set(0,-.15,-65);
 scene.add(floor);
 
-// Tracks and sleepers
+// Tracks and moving sleepers
+const trackParts=[];
+
 for(let lane=0;lane<3;lane++){
  const x=(lane-1)*3;
+
  for(let side of [-1,1]){
-  const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.16,240),silver);
+  const rail=new THREE.Mesh(
+   new THREE.BoxGeometry(.13,.16,240),silver
+  );
   rail.position.set(x+side*.85,.02,-65);
   scene.add(rail);
  }
+
  for(let z=-180;z<35;z+=2.5){
-  const sleeper=new THREE.Mesh(new THREE.BoxGeometry(2.2,.13,.35),mat(0x554b40));
+  const sleeper=new THREE.Mesh(
+   new THREE.BoxGeometry(2.2,.13,.35),
+   mat(0x554b40)
+  );
   sleeper.position.set(x,-.02,z);
   scene.add(sleeper);
+  trackParts.push(sleeper);
  }
 }
 
