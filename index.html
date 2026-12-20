@@ -350,6 +350,63 @@ const scoreEl=document.getElementById("score");
 const coinsEl=document.getElementById("coins");
 const boostEl=document.getElementById("boost");
 const menu=document.getElementById("menu");
+ // ATUGONZA GAME SOUND SYSTEM
+let audioCtx=null;
+
+function initAudio(){
+ if(!audioCtx){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ }
+ if(audioCtx.state==="suspended") audioCtx.resume();
+}
+
+function playSound(type){
+ if(!audioCtx)return;
+
+ const now=audioCtx.currentTime;
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+
+ let frequency=600;
+ let duration=.15;
+ let endFrequency=300;
+ let volume=.15;
+
+ if(type==="coin"){
+  frequency=1000; endFrequency=1500; duration=.18;
+ }
+ if(type==="jump"){
+  frequency=250; endFrequency=650; duration=.2;
+ }
+ if(type==="slide"){
+  frequency=500; endFrequency=180; duration=.22;
+ }
+ if(type==="crash"){
+  frequency=110; endFrequency=45; duration=.45; volume=.25;
+ }
+ if(type==="power"){
+  frequency=500; endFrequency=1200; duration=.4;
+ }
+ if(type==="gameover"){
+  frequency=400; endFrequency=65; duration=.8; volume=.2;
+ }
+ if(type==="chase"){
+  frequency=350; endFrequency=700; duration=.35;
+ }
+
+ osc.type=type==="crash"?"sawtooth":"sine";
+ osc.frequency.setValueAtTime(frequency,now);
+ osc.frequency.exponentialRampToValueAtTime(endFrequency,now+duration);
+
+ gain.gain.setValueAtTime(volume,now);
+ gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+
+ osc.start(now);
+ osc.stop(now+duration);
+}
 
 function box(parent,w,h,d,material,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
