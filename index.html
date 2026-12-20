@@ -306,17 +306,17 @@ function makePower(lane,z,type){
  addObject(g,type,lane);
 }
 
+
 function addObject(g,type,lane){
  objects.push({
   mesh:g,
   type,
   lane,
   passed:false,
-  nearMiss:false,
-  moving:type==="train" && Math.random()<0.4,
-  moveDir:Math.random()<0.5?-1:1
+  nearMiss:false
  });
 }
+
 
 
 function spawn(){
