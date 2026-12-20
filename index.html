@@ -143,7 +143,7 @@ for(let side of [-1,1]){
 const player=new THREE.Group();
 scene.add(player);
 player.position.set(0,0,2);
- player.rotation.y = 0;
+ player.rotation.y = Math.PI;
 
 const skin=mat(0xb87950,.65);
 const skinLight=mat(0xc98c65,.65);
@@ -200,7 +200,7 @@ capsule(player,.13,.2,skin,0,2.22,0);
 // Head
 const head=new THREE.Group();
 head.position.set(0,2.55,0);
- head.rotation.y = 0;
+ head.rotation.y = Math.PI;
 player.add(head);
 
 humanPart(head,
