@@ -917,10 +917,15 @@ else if(
   }
 
   if(o.passed||o.mesh.position.z>18){
-   scene.remove(o.mesh);
-   objects.splice(i,1);
-  }
+
+ if(ridingTrain===o){
+  ridingTrain=null;
+  player.position.y=0;
  }
+
+ scene.remove(o.mesh);
+ objects.splice(i,1);
+  }
 
  scoreEl.textContent=Math.floor(score);
  coinsEl.textContent=coins;
