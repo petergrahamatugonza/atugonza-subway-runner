@@ -834,7 +834,7 @@ if(
 
 // Collect objects and handle collisions
 
-// Train collision: check the full length of the train
+// Train roof landing and collision
 if(o.type==="train" && !o.passed){
 
  const trainBack=o.mesh.position.z-10.5;
@@ -848,13 +848,20 @@ if(o.type==="train" && !o.passed){
   Math.abs(o.mesh.position.x-player.position.x)<1.65;
 
  if(trainOverlap&&trainSide){
-    playSound("crash");
-  if(player.position.y<3.5&&shieldTime<=0){
-   gameOver();
-  }
-  o.passed=true;
- }
 
+  if(jumping && player.position.y>=3.1){
+   ridingTrain=o;
+   o.riding=true;
+   jumping=false;
+   jumpTime=0;
+   player.position.y=3.7;
+  }
+  else if(player.position.y<3.1&&shieldTime<=0){
+   playSound("crash");
+   gameOver();
+   o.passed=true;
+  }
+ }
 }
 
 // Other objects
