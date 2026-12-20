@@ -176,15 +176,15 @@ function capsule(parent,radius,length,material,x,y,z){
 }
 
 // Waist and body
-const waist=capsule(player,.29,.3,trousers,0,1.05,0);
+const waist=capsule(characterModel,.29,.3,trousers,0,1.05,0);
 
-const torso=capsule(player,.36,.72,jacket,0,1.65,0);
+const torso=capsule(characterModel,,.36,.72,jacket,0,1.65,0);
 torso.scale.set(1.12,1,0.85);
 
 // Chest and shoulders
 for(const s of [-1,1]){
  humanPart(
-  player,
+  characterModel,
   new THREE.SphereGeometry(.23,16,12),
   jacket,s*.34,1.95,0
  );
